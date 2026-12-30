@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Organetto & Lettura Musicale — Flashcard & Quiz</title>
+<style>
+  :root {
+    --blue: #163ec9;
+    --blue-dark: #0f2c96;
+    --green: #135c42;
+    --green-light: #e6f2ed;
+    --purple: #5c195b;
+    --bg: #f3f5f9;
+    --ink: #0f1f3d;
+    --muted: #526077;
+    --card-bg: #ffffff;
+    --border: #dce3ee;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+    color: #fff;
+    padding: 18px 20px;
+    box-shadow: 0 2px 10px rgba(15, 31, 61, 0.15);
+  }
+  .header-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+  }
+  .brand p {
+    margin: 2px 0 0 0;
+    font-size: 0.85rem;
+    opacity: 0.88;
+  }
+
+  /* Mode Switcher */
+  .mode-tabs {
+    display: flex;
+    background: rgba(255, 255, 255, 0.16);
+    padding: 4px;
+    border-radius: 12px;
+    gap: 4px;
+  }
+  .mode-btn {
+    border: none;
+    background: transparent;
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 9px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .mode-btn.active {
+    background: #fff;
+    color: var(--blue);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+  }
+
+  /* Controls bar */
+  .controls {
+    max-width: 900px;
+    width: 100%;
+    margin: 16px auto 0 auto;
+    padding: 0 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chip {
+    border: 1.5px solid var(--border);
+    background: #fff;
+    color: var(--muted);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .chip.active {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+  .action-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .icon-btn {
+    border: 1.5px solid var(--border);
+    background: #fff;
+    color: var(--ink);
+    padding: 6px 12px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .icon-btn:hover { background: #eef2f8; }
+  .audio-btn {
+    background: var(--purple);
+    color: #fff;
+    border-color: var(--purple);
+  }
+  .audio-btn:hover { background: #471246; }
+
+  /* Main Container */
+  main {
+    max-width: 900px;
+    width: 100%;
+    margin: 16px auto 32px auto;
+    padding: 0 16px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .progress-bar-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .progress-track {
+    flex: 1;
+    height: 8px;
+    background: #dfe5f0;
+    border-radius: 99px;
+    margin: 0 14px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--blue);
+    border-radius: 99px;
+    transition: width 0.25s ease;
+  }
+
+  /* Card Surface */
+  .card-surface {
+    background: var(--card-bg);
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    box-shadow: 0 8px 24px rgba(15, 31, 61, 0.06);
+    padding: 24px;
+    transition: transform 0.2s;
+  }
+  .card-surface.back-theme {
+    background: var(--green);
+    color: #fff;
+    border-color: var(--green);
+  }
+
+  .card-tag {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: #eef3fc;
+    color: var(--blue);
+    margin-bottom: 10px;
+  }
+  .back-theme .card-tag {
+    background: rgba(255,255,255,0.18);
+    color: #fff;
+  }
+
+  .question-title {
+    margin: 0 0 6px 0;
+    font-size: 1.45rem;
+    font-weight: 800;
+  }
+  .question-sub {
+    margin: 0 0 16px 0;
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+
+  /* Staff Box */
+  .staff-container {
+    background: #fafbfe;
+    border: 1.5px solid #e3e9f3;
+    border-radius: 16px;
+    padding: 12px;
+    text-align: center;
+    margin-bottom: 18px;
+  }
+  .staff-container svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* 3 Prompts on Front */
+  .prompt-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .prompt-box {
+    background: #eef2f8;
+    border-radius: 12px;
+    padding: 12px 10px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--ink);
+  }
+
+  /* Back 3 Answer Boxes */
+  .answer-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin: 14px 0 20px 0;
+  }
+  .ans-box {
+    background: #fff;
+    color: var(--ink);
+    border-radius: 14px;
+    padding: 16px 12px;
+    text-align: center;
+  }
+  .ans-box .lbl {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .ans-box .val-note { font-size: 2.3rem; font-weight: 800; color: var(--blue); line-height: 1.1; }
+  .ans-box .val-dur  { font-size: 1.55rem; font-weight: 800; color: var(--purple); line-height: 1.2; margin: 6px 0; }
+  .ans-box .val-btn  { font-size: 1.95rem; font-weight: 800; color: var(--green); line-height: 1.1; }
+  .ans-box .sub {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  .bellows-pill {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    background: var(--green);
+    color: #fff;
+  }
+
+  /* Organetto Visual Keyboard */
+  .kb-panel {
+    background: rgba(255, 255, 255, 0.13);
+    border-radius: 14px;
+    padding: 14px 10px;
+    text-align: center;
+  }
+  .kb-panel.light-kb {
+    background: #eef3ef;
+    border: 1.5px solid #cfe0d6;
+    margin-bottom: 16px;
+  }
+  .kb-row {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .kb-row:last-child { margin-bottom: 0; }
+  .kb-key {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.92rem;
+    background: rgba(255, 255, 255, 0.22);
+    color: #fff;
+  }
+  .light-kb .kb-key {
+    background: #d3e0d8;
+    color: #364d40;
+  }
+  .kb-key.active {
+    background: #fff;
+    color: var(--green);
+    transform: scale(1.14);
+    box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+  }
+  .light-kb .kb-key.active {
+    background: var(--green);
+    color: #fff;
+  }
+  .kb-caption {
+    font-size: 0.82rem;
+    margin-top: 10px;
+    opacity: 0.92;
+  }
+
+  /* Multiple Choice Quiz */
+  .quiz-options {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .quiz-opt {
+    width: 100%;
+    text-align: left;
+    background: #f8fafd;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .quiz-opt:hover:not(:disabled) {
+    border-color: var(--blue);
+    background: #eef3fc;
+  }
+  .quiz-opt.correct {
+    background: #dcfce7;
+    border-color: #16a34a;
+    color: #14532d;
+  }
+  .quiz-opt.wrong {
+    background: #fee2e2;
+    border-color: #dc2626;
+    color: #7f1d1d;
+  }
+  .quiz-feedback {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    display: none;
+  }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.ok { background: #dcfce7; color: #14532d; }
+  .quiz-feedback.ko { background: #fee2e2; color: #7f1d1d; }
+
+  /* Primary CTA & Nav */
+  .flip-cta {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 14px;
+    font-size: 1.05rem;
+    font-weight: 800;
+    cursor: pointer;
+    background: var(--blue);
+    color: #fff;
+    transition: background 0.15s;
+  }
+  .flip-cta:hover { background: var(--blue-dark); }
+  .back-theme .flip-cta {
+    background: #fff;
+    color: var(--green);
+    margin-top: 16px;
+  }
+
+  .nav-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .nav-btn {
+    flex: 1;
+    padding: 13px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    color: var(--ink);
+    font-weight: 800;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+  .nav-btn:hover { background: #eef2f8; }
+  .nav-btn.primary {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+
+  @media (max-width: 640px) {
+    .prompt-grid, .answer-grid {
+      grid-template-columns: 1fr;
+    }
+    .ans-box { padding: 12px; }
+    .ans-box .val-note { font-size: 1.9rem; }
+    .kb-key { width: 32px; height: 32px; font-size: 0.82rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1>Organetto &amp; Lettura Musicale</h1>
+      <p>Organetto a 2 bassi in Sol (Tasti 2–10) &bull; Chiave di violino</p>
+    </div>
+    <div class="mode-tabs">
+      <button class="mode-btn active" id="btnModeFlash" onclick="setMode('flash')">Flashcard</button>
+      <button class="mode-btn" id="btnModeQuiz" onclick="setMode('quiz')">Quiz Scelta Multipla</button>
+    </div>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="filter-group">
+    <button class="chip active" onclick="setFilter('all', this)">Tutte (28)</button>
+    <button class="chip" onclick="setFilter('staff', this)">Pentagramma + Tasti (14)</button>
+    <button class="chip" onclick="setFilter('keys', this)">Solo Tasti Organetto (14)</button>
+  </div>
+  <div class="action-group">
+    <button class="icon-btn audio-btn" onclick="playCurrentAudio()">&#9835; Ascolta</button>
+    <button class="icon-btn" onclick="shuffleDeck()">&#8646; Mescola</button>
+  </div>
+</div>
+
+<main>
+  <div class="progress-bar-wrap">
+    <span id="counterText">Carta 1 di 28</span>
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width: 4%;"></div></div>
+    <span id="scoreText">Punteggio Quiz: 0 / 0</span>
+  </div>
+
+  <div id="cardContainer"></div>
+
+  <div class="nav-bar">
+    <button class="nav-btn" onclick="prevCard()">&larr; Precedente</button>
+    <button class="nav-btn primary" onclick="nextCard()">Successiva &rarr;</button>
+  </div>
+</main>
+
+<script>
+// Full dataset: 14 combined staff+rhythm+organetto cards + 14 pure organetto button cards
+const CARDS = [
+  // --- 14 COMBINED CARDS ---
+  {
+    id: 1, type: 'staff',
+    note: 'RE', eng: 'D', freq: 293.66, staffPos: 1, sharp: false,
+    durKind: 'minima', durName: 'Minima', durBeats: '2 tempi', beatsVal: 2,
+    btn: '2', bellows: 'CHIUDENDO',
+    alt: "Anche tasto 5, 8 (chiudendo) o 7' (aprendo) sulle ottave superiori"
+  },
+  {
+    id: 2, type: 'staff',
+    note: 'MI', eng: 'E', freq: 329.63, staffPos: 2, sharp: false,
+    durKind: 'semiminima', durName: 'Semiminima', durBeats: '1 tempo', beatsVal: 1,
+    btn: '5', bellows: 'APRENDO',
+    alt: "Anche tasto 9 (aprendo) o 7' (chiudendo)"
+  },
+  {
+    id: 3, type: 'staff',
+    note: 'FA#', eng: 'F#', freq: 369.99, staffPos: 3, sharp: true,
+    durKind: 'semibreve', durName: 'Semibreve', durBeats: '4 tempi', beatsVal: 4,
+    btn: '2', bellows: 'APRENDO',
+    alt: "Anche tasto 6 o 10 (aprendo) sulle ottave superiori"
+  },
+  {
+    id: 4, type: 'staff',
+    note: 'SOL', eng: 'G', freq: 392.00, staffPos: 4, sharp: false,
+    durKind: 'croma', durName: 'Croma', durBeats: '1/2 tempo', beatsVal: 0.5,
+    btn: '3', bellows: 'CHIUDENDO',
+    alt: "Anche tasto 6, 9 (chiudendo) o 5' (aprendo)"
+  },
+  {
+    id: 5, type: 'staff',
+    note: 'LA', eng: 'A', freq: 440.00, staffPos: 5, sharp: false,
+    durKind: 'minima', durName: 'Minima', durBeats: '2 tempi', beatsVal: 2,
+    btn: '3', bellows: 'APRENDO',
+    alt: "Anche tasto 7 (aprendo) o 5' (chiudendo)"
+  },
+  {
+    id: 6, type: 'staff',
+    note: 'SI', eng: 'B', freq: 493.88, staffPos: 6, sharp: false,
+    durKind: 'semicroma', durName: 'Semicroma', durBeats: '1/4 di tempo', beatsVal: 0.25,
+    btn: '4', bellows: 'CHIUDENDO',
+    alt: "Anche tasto 7, 10 (chiudendo) o 6' (aprendo)"
+  },
+  {
+    id: 7, type: 'staff',
+    note: 'DO', eng: 'C', freq: 523.25, staffPos: 7, sharp: false,
+    durKind: 'semiminima', durName: 'Semiminima', durBeats: '1 tempo', beatsVal: 1,
+    btn: '4', bellows: 'APRENDO',
+    alt: "Anche tasto 8 (aprendo) o 6' (chiudendo)"
+  },
+  {
+    id: 8, type: 'staff',
+    note: 'RE', eng: 'D', freq: 587.33, staffPos: 8, sharp: false,
+    durKind: 'croma', durName: 'Croma', durBeats: '1/2 tempo', beatsVal: 0.5,
+    btn: '5', bellows: 'CHIUDENDO',
+    alt: "Anche tasto 8 (chiudendo) o 7' (aprendo)"
+  },
+  {
+    id: 9, type: 'staff',
+    note: 'MI', eng: 'E', freq: 659.25, staffPos: 9, sharp: false,
+    durKind: 'semibreve', durName: 'Semibreve', durBeats: '4 tempi', beatsVal: 4,
+    btn: '5', bellows: 'APRENDO',
+    alt: "Anche tasto 9 (aprendo) o 7' (chiudendo)"
+  },
+  {
+    id: 10, type: 'staff',
+    note: 'FA#', eng: 'F#', freq: 739.99, staffPos: 10, sharp: true,
+    durKind: 'semiminima', durName: 'Semiminima', durBeats: '1 tempo', beatsVal: 1,
+    btn: '6', bellows: 'APRENDO',
+    alt: "Anche tasto 2 (grave) o 10 (acuto) sempre aprendo"
+  },
+  {
+    id: 11, type: 'staff',
+    note: 'SOL', eng: 'G', freq: 783.99, staffPos: 11, sharp: false,
+    durKind: 'minima', durName: 'Minima', durBeats: '2 tempi', beatsVal: 2,
+    btn: '6', bellows: 'CHIUDENDO',
+    alt: "Anche tasto 3 (grave), 9 (acuto) o 5' (aprendo)"
+  },
+  {
+    id: 12, type: 'staff',
+    note: 'LA', eng: 'A', freq: 440.00, staffPos: 5, sharp: false,
+    durKind: 'semicroma', durName: 'Semicroma', durBeats: '1/4 di tempo', beatsVal: 0.25,
+    btn: "5'", bellows: 'CHIUDENDO',
+    alt: "Posizione alternativa su fila interna (oppure tasto 3 o 7 aprendo)"
+  },
+  {
+    id: 13, type: 'staff',
+    note: 'DO', eng: 'C', freq: 523.25, staffPos: 7, sharp: false,
+    durKind: 'minima', durName: 'Minima', durBeats: '2 tempi', beatsVal: 2,
+    btn: "6'", bellows: 'CHIUDENDO',
+    alt: "Posizione alternativa su fila interna (oppure tasto 4 o 8 aprendo)"
+  },
+  {
+    id: 14, type: 'staff',
+    note: 'RE', eng: 'D', freq: 587.33, staffPos: 8, sharp: false,
+    durKind: 'semiminima', durName: 'Semiminima', durBeats: '1 tempo', beatsVal: 1,
+    btn: "7'", bellows: 'APRENDO',
+    alt: "Posizione alternativa su fila interna (oppure tasto 5 o 8 chiudendo)"
+  },
+
+  // --- 14 PURE ORGANETTO BUTTON CARDS ---
+  { id: 15, type: 'keys', btn: '2', title: 'Che note suona il tasto 2?', closeNote: 'RE (D)', openNote: 'FA# (F#)', closeFreq: 293.66, openFreq: 369.99 },
+  { id: 16, type: 'keys', btn: '3', title: 'Che note suona il tasto 3?', closeNote: 'SOL (G)', openNote: 'LA (A)', closeFreq: 392.00, openFreq: 440.00 },
+  { id: 17, type: 'keys', btn: '4', title: 'Che note suona il tasto 4?', closeNote: 'SI (B)', openNote: 'DO (C)', closeFreq: 493.88, openFreq: 523.25 },
+  { id: 18, type: 'keys', btn: '5', title: 'Che note suona il tasto 5?', closeNote: 'RE (D)', openNote: 'MI (E)', closeFreq: 587.33, openFreq: 659.25 },
+  { id: 19, type: 'keys', btn: '6', title: 'Che note suona il tasto 6?', closeNote: 'SOL (G)', openNote: 'FA# (F#)', closeFreq: 783.99, openFreq: 739.99 },
+  { id: 20, type: 'keys', btn: '7', title: 'Che note suona il tasto 7?', closeNote: 'SI (B)', openNote: 'LA (A)', closeFreq: 987.77, openFreq: 880.00 },
+  { id: 21, type: 'keys', btn: '8', title: 'Che note suona il tasto 8?', closeNote: 'RE (D)', openNote: 'DO (C)', closeFreq: 587.33, openFreq: 523.25 },
+  { id: 22, type: 'keys', btn: '9', title: 'Che note suona il tasto 9?', closeNote: 'SOL (G)', openNote: 'MI (E)', closeFreq: 783.99, openFreq: 659.25 },
+  { id: 23, type: 'keys', btn: '10', title: 'Che note suona il tasto 10?', closeNote: 'SI (B)', openNote: 'FA# (F#)', closeFreq: 987.77, openFreq: 739.99 },
+  { id: 24, type: 'keys', btn: "5'", title: 'Che note suona il tasto 5 cerchiato?', closeNote: 'LA (A)', openNote: 'SOL (G)', closeFreq: 440.00, openFreq: 392.00 },
+  { id: 25, type: 'keys', btn: "6'", title: 'Che note suona il tasto 6 cerchiato?', closeNote: 'DO (C)', openNote: 'SI (B)', closeFreq: 523.25, openFreq: 493.88 },
+  { id: 26, type: 'keys', btn: "7'", title: 'Che note suona il tasto 7 cerchiato?', closeNote: 'MI (E)', openNote: 'RE (D)', closeFreq: 659.25, openFreq: 587.33 },
+  { id: 27, type: 'keys', btn: 'BASSO', title: 'Che nota dà il basso fondamentale (mano sinistra)?', closeNote: 'SOL (G)', openNote: 'RE (D)', closeFreq: 196.00, openFreq: 146.83 },
+  { id: 28, type: 'keys', btn: 'ACCORDO', title: "Che accordo dà il bottone dell'accordo (mano sinistra)?", closeNote: 'Sol maggiore (sol-si-re)', openNote: 'Re maggiore (re-fa#-la)', closeFreq: 392.00, openFreq: 293.66 }
+];
+
+let deck = [...CARDS];
+let currentIndex = 0;
+let isFlipped = false;
+let mode = 'flash'; // 'flash' | 'quiz'
+let quizAnswered = false;
+let quizOptionsCache = [];
+let scoreRight = 0;
+let scoreTotal = 0;
+
+// --- Web Audio API Organetto Reed Synthesizer ---
+let audioCtx = null;
+function getAudioCtx() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+  return audioCtx;
+}
+
+function playReedTone(freq, durationSec, delaySec = 0) {
+  const ctx = getAudioCtx();
+  const start = ctx.currentTime + delaySec;
+
+  // Dual slightly detuned oscillators to mimic accordion/organetto free reed warmth
+  const osc1 = ctx.createOscillator();
+  const osc2 = ctx.createOscillator();
+  const filter = ctx.createBiquadFilter();
+  const gain = ctx.createGain();
+
+  osc1.type = 'sawtooth';
+  osc2.type = 'triangle';
+  osc1.frequency.setValueAtTime(freq, start);
+  osc2.frequency.setValueAtTime(freq * 1.003, start); // subtle musette/reed shimmer
+
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(1400, start);
+
+  gain.gain.setValueAtTime(0.001, start);
+  gain.gain.linearRampToValueAtTime(0.22, start + 0.04);
+  gain.gain.setValueAtTime(0.20, start + Math.max(0.08, durationSec - 0.06));
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + durationSec);
+
+  osc1.connect(filter);
+  osc2.connect(filter);
+  filter.connect(gain);
+  gain.connect(ctx.destination);
+
+  osc1.start(start);
+  osc2.start(start);
+  osc1.stop(start + durationSec + 0.02);
+  osc2.stop(start + durationSec + 0.02);
+}
+
+function playCurrentAudio() {
+  const c = deck[currentIndex];
+  if (!c) return;
+  if (c.type === 'staff') {
+    // Tempo = 90 BPM -> 1 beat = 0.66s
+    const sec = Math.max(0.22, c.beatsVal * 0.65);
+    playReedTone(c.freq, sec, 0);
+  } else {
+    // Play closing note then opening note
+    playReedTone(c.closeFreq, 0.55, 0);
+    playReedTone(c.openFreq, 0.55, 0.70);
+  }
+}
+
+// --- SVG Staff Generator ---
+function buildStaffSVG(staffPos, durKind, sharp) {
+  const ny = 140 - staffPos * 10.5;
+  let lines = '';
+  [35, 56, 77, 98, 119].forEach(ly => {
+    lines += `<line x1="40" y1="${ly}" x2="460" y2="${ly}" stroke="#0f1f3d" stroke-width="2.4"/>`;
+  });
+  const clef = `<text x="52" y="112" font-size="92" fill="#0f1f3d" font-family="Georgia, serif">&#119070;</text>`;
+  const ledger = staffPos === 0 ? `<line x1="220" y1="140" x2="280" y2="140" stroke="#0f1f3d" stroke-width="2.4"/>` : '';
+  const sharpTxt = sharp ? `<text x="208" y="${ny + 9}" font-size="30" font-weight="bold" fill="#0f1f3d">#</text>` : '';
+  const cx = 250;
+  const isHollow = (durKind === 'semibreve' || durKind === 'minima');
+  const hasStem = durKind !== 'semibreve';
+  const flags = durKind === 'croma' ? 1 : (durKind === 'semicroma' ? 2 : 0);
+
+  let head = '';
+  if (durKind === 'semibreve') {
+    head = `<ellipse cx="${cx}" cy="${ny}" rx="16" ry="10.5" transform="rotate(-15 ${cx} ${ny})" fill="#0f1f3d"/>
+            <ellipse cx="${cx}" cy="${ny}" rx="7.5" ry="5" transform="rotate(25 ${cx} ${ny})" fill="#fafbfe"/>`;
+  } else {
+    head = `<ellipse cx="${cx}" cy="${ny}" rx="13.5" ry="9.5" transform="rotate(-20 ${cx} ${ny})" fill="#0f1f3d"/>`;
+    if (isHollow) {
+      head += `<ellipse cx="${cx}" cy="${ny}" rx="7" ry="4" transform="rotate(-20 ${cx} ${ny})" fill="#fafbfe"/>`;
+    }
+  }
+
+  let stem = '';
+  if (hasStem) {
+    if (staffPos < 6) {
+      const sx = cx + 12;
+      const syEnd = ny - 64;
+      stem += `<line x1="${sx}" y1="${ny}" x2="${sx}" y2="${syEnd}" stroke="#0f1f3d" stroke-width="2.8"/>`;
+      if (flags >= 1) stem += `<path d="M ${sx} ${syEnd} Q ${sx+20} ${syEnd+14} ${sx+15} ${syEnd+32}" fill="none" stroke="#0f1f3d" stroke-width="3.2"/>`;
+      if (flags >= 2) stem += `<path d="M ${sx} ${syEnd+14} Q ${sx+20} ${syEnd+28} ${sx+15} ${syEnd+46}" fill="none" stroke="#0f1f3d" stroke-width="3.2"/>`;
+    } else {
+      const sx = cx - 12;
+      const syEnd = ny + 64;
+      stem += `<line x1="${sx}" y1="${ny}" x2="${sx}" y2="${syEnd}" stroke="#0f1f3d" stroke-width="2.8"/>`;
+      if (flags >= 1) stem += `<path d="M ${sx} ${syEnd} Q ${sx+20} ${syEnd-14} ${sx+15} ${syEnd-32}" fill="none" stroke="#0f1f3d" stroke-width="3.2"/>`;
+      if (flags >= 2) stem += `<path d="M ${sx} ${syEnd-14} Q ${sx+20} ${syEnd-28} ${sx+15} ${syEnd-46}" fill="none" stroke="#0f1f3d" stroke-width="3.2"/>`;
+    }
+  }
+
+  return `<svg width="500" height="165" viewBox="0 0 500 165">${lines}${clef}${ledger}${sharpTxt}${stem}${head}</svg>`;
+}
+
+// --- Organetto Visual Keyboard HTML ---
+function buildKeyboardHTML(activeBtn, isLight = false) {
+  if (activeBtn === 'BASSO' || activeBtn === 'ACCORDO') {
+    return `
+      <div class="kb-panel ${isLight ? 'light-kb' : ''}">
+        <div class="kb-row">
+          <span class="kb-key ${activeBtn === 'BASSO' ? 'active' : ''}" style="width:auto;padding:0 16px;border-radius:20px;">BASSO</span>
+          <span class="kb-key ${activeBtn === 'ACCORDO' ? 'active' : ''}" style="width:auto;padding:0 16px;border-radius:20px;">ACCORDO</span>
+        </div>
+        <div class="kb-caption">Mano sinistra &bull; Organetto a 2 bassi in Sol</div>
+      </div>
+    `;
+  }
+  const topRow = ["5'", "6'", "7'"].map(k =>
+    `<span class="kb-key ${k === activeBtn ? 'active' : ''}">${k}</span>`
+  ).join('');
+  const botRow = ['2','3','4','5','6','7','8','9','10'].map(k =>
+    `<span class="kb-key ${k === activeBtn ? 'active' : ''}">${k}</span>`
+  ).join('');
+  return `
+    <div class="kb-panel ${isLight ? 'light-kb' : ''}">
+      <div class="kb-row">${topRow}</div>
+      <div class="kb-row">${botRow}</div>
+      <div class="kb-caption">Tastiera mano destra (tasti 2–10 e fila interna 5'–7')</div>
+    </div>
+  `;
+}
+
+// --- Generate Multiple Choice Options ---
+function buildQuizOptions(card) {
+  const formatOpt = (c) => {
+    if (c.type === 'staff') {
+      return `${c.note} (${c.eng}) &bull; ${c.durName} (${c.durBeats}) &bull; Tasto ${c.btn} (${c.bellows})`;
+    } else {
+      return `Chiudendo: ${c.closeNote} | Aprendo: ${c.openNote}`;
+    }
+  };
+  const correctStr = formatOpt(card);
+  const pool = CARDS.filter(x => x.type === card.type && formatOpt(x) !== correctStr);
+  // Shuffle pool
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  const distractors = [];
+  const seen = new Set([correctStr]);
+  for (const item of pool) {
+    const txt = formatOpt(item);
+    if (!seen.has(txt)) {
+      seen.add(txt);
+      distractors.push(txt);
+    }
+    if (distractors.length === 3) break;
+  }
+  const opts = [
+    { text: correctStr, isCorrect: true },
+    ...distractors.map(d => ({ text: d, isCorrect: false }))
+  ];
+  for (let i = opts.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [opts[i], opts[j]] = [opts[j], opts[i]];
+  }
+  return opts;
+}
+
+// --- Render UI ---
+function render() {
+  const c = deck[currentIndex];
+  const container = document.getElementById('cardContainer');
+
+  document.getElementById('counterText').textContent = `Carta ${currentIndex + 1} di ${deck.length}`;
+  document.getElementById('progressFill').style.width = `${((currentIndex + 1) / deck.length) * 100}%`;
+  document.getElementById('scoreText').textContent = `Punteggio Quiz: ${scoreRight} / ${scoreTotal}`;
+
+  if (mode === 'flash') {
+    if (!isFlipped) {
+      if (c.type === 'staff') {
+        container.innerHTML = `
+          <div class="card-surface">
+            <span class="card-tag">Lettura &bull; Ritmo &bull; Organetto</span>
+            <h2 class="question-title">Che nota è, quanto dura e come si suona?</h2>
+            <p class="question-sub">Chiave di violino &bull; Tempo 4/4 (semiminima = 1 tempo)</p>
+            <div class="staff-container">${buildStaffSVG(c.staffPos, c.durKind, c.sharp)}</div>
+            <div class="prompt-grid">
+              <div class="prompt-box">1. Nome nota?</div>
+              <div class="prompt-box">2. Figura e durata?</div>
+              <div class="prompt-box">3. Tasto e mantice?</div>
+            </div>
+            <button class="flip-cta" onclick="flipCard()">Gira la carta per la risposta</button>
+          </div>
+        `;
+      } else {
+        container.innerHTML = `
+          <div class="card-surface">
+            <span class="card-tag" style="background:var(--green-light);color:var(--green);">Tastiera Organetto</span>
+            <h2 class="question-title">${c.title}</h2>
+            <p class="question-sub">Dì la nota/accordo chiudendo il mantice e poi aprendo.</p>
+            ${buildKeyboardHTML(c.btn, true)}
+            <button class="flip-cta" style="background:var(--green);" onclick="flipCard()">Gira la carta per la risposta</button>
+          </div>
+        `;
+      }
+    } else {
+      // BACK OF FLASHCARD
+      if (c.type === 'staff') {
+        container.innerHTML = `
+          <div class="card-surface back-theme">
+            <span class="card-tag">Soluzione Completa</span>
+            <div class="answer-grid">
+              <div class="ans-box">
+                <div class="lbl" style="color:var(--blue);">1. Nome Nota</div>
+                <div class="val-note">${c.note}</div>
+                <div class="sub">Notazione inglese: ${c.eng}</div>
+              </div>
+              <div class="ans-box">
+                <div class="lbl" style="color:var(--purple);">2. Durata (4/4)</div>
+                <div class="val-dur">${c.durName}</div>
+                <div class="sub">${c.durBeats}</div>
+              </div>
+              <div class="ans-box">
+                <div class="lbl" style="color:var(--green);">3. Organetto</div>
+                <div class="val-btn">Tasto ${c.btn}</div>
+                <div class="bellows-pill">${c.bellows}</div>
+              </div>
+            </div>
+            ${buildKeyboardHTML(c.btn, false)}
+            <p style="font-size:0.86rem;opacity:0.9;text-align:center;margin:10px 0 0 0;">${c.alt}</p>
+            <button class="flip-cta" onclick="flipCard()">Torna alla domanda</button>
+          </div>
+        `;
+      } else {
+        container.innerHTML = `
+          <div class="card-surface back-theme">
+            <span class="card-tag">Soluzione Organetto</span>
+            <h2 class="question-title" style="margin-bottom:14px;">${c.title}</h2>
+            <div class="answer-grid" style="grid-template-columns: 1fr 1fr;">
+              <div class="ans-box">
+                <div class="lbl" style="color:var(--green);">Chiudendo il mantice</div>
+                <div class="val-dur" style="color:var(--green);">${c.closeNote}</div>
+              </div>
+              <div class="ans-box">
+                <div class="lbl" style="color:var(--blue);">Aprendo il mantice</div>
+                <div class="val-dur" style="color:var(--blue);">${c.openNote}</div>
+              </div>
+            </div>
+            ${buildKeyboardHTML(c.btn, false)}
+            <button class="flip-cta" onclick="flipCard()">Torna alla domanda</button>
+          </div>
+        `;
+      }
+    }
+  } else {
+    // QUIZ MODE
+    if (!quizOptionsCache.length) {
+      quizOptionsCache = buildQuizOptions(c);
+    }
+    const visualPart = c.type === 'staff'
+      ? `<div class="staff-container">${buildStaffSVG(c.staffPos, c.durKind, c.sharp)}</div>`
+      : buildKeyboardHTML(c.btn, true);
+
+    const optionsHTML = quizOptionsCache.map((opt, idx) => {
+      let cls = 'quiz-opt';
+      let badge = '';
+      if (quizAnswered) {
+        if (opt.isCorrect) { cls += ' correct'; badge = '&#10003;'; }
+        else if (opt.selected) { cls += ' wrong'; badge = '&#10007;'; }
+      }
+      return `<button class="${cls}" ${quizAnswered ? 'disabled' : ''} onclick="selectQuizOption(${idx})">
+        <span>${opt.text}</span>
+        <span>${badge}</span>
+      </button>`;
+    }).join('');
+
+    container.innerHTML = `
+      <div class="card-surface">
+        <span class="card-tag">Quiz a Scelta Multipla</span>
+        <h2 class="question-title">${c.type === 'staff' ? 'Identifica nota, durata e tasto:' : c.title}</h2>
+        ${visualPart}
+        <div class="quiz-options">${optionsHTML}</div>
+        <div class="quiz-feedback ${quizAnswered ? 'show ' + (quizOptionsCache.some(o => o.selected && o.isCorrect) ? 'ok' : 'ko') : ''}" id="quizFeedback">
+          ${quizAnswered ? (quizOptionsCache.some(o => o.selected && o.isCorrect)
+            ? 'Risposta esatta! Ottimo lavoro.'
+            : 'Risposta errata: controlla la soluzione evidenziata in verde.') : ''}
+        </div>
+      </div>
+    `;
+  }
+}
+
+function flipCard() {
+  isFlipped = !isFlipped;
+  render();
+  if (isFlipped) {
+    playCurrentAudio();
+  }
+}
+
+function selectQuizOption(idx) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  quizOptionsCache[idx].selected = true;
+  scoreTotal++;
+  if (quizOptionsCache[idx].isCorrect) {
+    scoreRight++;
+  }
+  playCurrentAudio();
+  render();
+}
+
+function nextCard() {
+  currentIndex = (currentIndex + 1) % deck.length;
+  isFlipped = false;
+  quizAnswered = false;
+  quizOptionsCache = [];
+  render();
+}
+
+function prevCard() {
+  currentIndex = (currentIndex - 1 + deck.length) % deck.length;
+  isFlipped = false;
+  quizAnswered = false;
+  quizOptionsCache = [];
+  render();
+}
+
+function setMode(newMode) {
+  mode = newMode;
+  isFlipped = false;
+  quizAnswered = false;
+  quizOptionsCache = [];
+  document.getElementById('btnModeFlash').classList.toggle('active', mode === 'flash');
+  document.getElementById('btnModeQuiz').classList.toggle('active', mode === 'quiz');
+  render();
+}
+
+function setFilter(filterType, btnEl) {
+  document.querySelectorAll('.chip').forEach(el => el.classList.remove('active'));
+  btnEl.classList.add('active');
+  if (filterType === 'all') deck = [...CARDS];
+  else deck = CARDS.filter(c => c.type === filterType);
+  currentIndex = 0;
+  isFlipped = false;
+  quizAnswered = false;
+  quizOptionsCache = [];
+  render();
+}
+
+function shuffleDeck() {
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  currentIndex = 0;
+  isFlipped = false;
+  quizAnswered = false;
+  quizOptionsCache = [];
+  render();
+}
+
+// Initial render
+render();
+</script>
+</body>
+</html>
